@@ -57,7 +57,7 @@ export default function VoiceInterviewStarter({ resumes }) {
         model: "nova-2",
         language: "en-US",
         smart_format: true,
-        interim_results: false, // Chỉ nhận kết quả cuối cùng
+        interim_results: false,
       });
 
       conn.on("open", () => {
@@ -124,7 +124,6 @@ export default function VoiceInterviewStarter({ resumes }) {
 
   const speakAiResponse = (text) =>
     new Promise(async (resolve, reject) => {
-      // Dừng và dọn dẹp âm thanh cũ
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.onended = null;
@@ -141,7 +140,6 @@ export default function VoiceInterviewStarter({ resumes }) {
           const audio = new Audio(`data:audio/mp3;base64,${result.audio}`);
           audioRef.current = audio;
 
-          // Định nghĩa các trình xử lý sự kiện
           const onEnd = () => {
             setIsAiSpeaking(false);
             setIsListening(true);
@@ -157,11 +155,9 @@ export default function VoiceInterviewStarter({ resumes }) {
             reject(e);
           };
 
-          // Gắn trình xử lý sự kiện TRƯỚC KHI play()
           audio.onended = onEnd;
           audio.onerror = onError;
 
-          // Bắt lỗi có thể xảy ra ngay lúc play
           audio.play().catch(onError);
         } else {
           throw new Error(result.error || "Failed to get audio data.");
@@ -169,7 +165,7 @@ export default function VoiceInterviewStarter({ resumes }) {
       } catch (error) {
         console.error("Error in speakAiResponse:", error);
         toast.error("Could not play AI voice.");
-        // Đảm bảo reset trạng thái khi có lỗi
+
         setIsAiSpeaking(false);
         setIsListening(true);
         reject(error);
@@ -179,7 +175,7 @@ export default function VoiceInterviewStarter({ resumes }) {
   const handleUserFinishSpeaking = () => {
     if (!userSpeechRef.current.trim() || isPending || isAiSpeaking) return;
 
-    setIsListening(false); // Ngừng nghe ngay khi người dùng gửi
+    setIsListening(false);
     const userText = userSpeechRef.current.trim();
     const newHistory = [
       ...transcript,
@@ -209,7 +205,7 @@ export default function VoiceInterviewStarter({ resumes }) {
         }
       } catch (error) {
         toast.error(error.message);
-        setIsListening(true); // Bật lại listening nếu có lỗi
+        setIsListening(true);
       }
     });
   };
