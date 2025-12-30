@@ -6,6 +6,7 @@ import VoiceInterviewStarter from "./_components/voice-interview-starter";
 import { getResumesForInterview } from "@/actions/interview";
 
 export default async function InterviewPage() {
+  // Lấy danh sách CV từ server
   const resumes = await getResumesForInterview();
 
   return (
